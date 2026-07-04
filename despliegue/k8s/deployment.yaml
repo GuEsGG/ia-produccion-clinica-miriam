@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ia-produccion-clinica-miriam
+  labels:
+    app: ia-produccion-clinica-miriam
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ia-produccion-clinica-miriam
+  template:
+    metadata:
+      labels:
+        app: ia-produccion-clinica-miriam
+    spec:
+      containers:
+        - name: api
+          image: ia-produccion-clinica-miriam:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: ia-produccion-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
